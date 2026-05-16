@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MARVEL CHRONOLOGICAL TIMELINE | MAKENATOR INDUSTRIES</title>
+    <style>
+        :root {
+            --bg-deep: #060608;
+            --bg-surface: #0f0f14;
+            --bg-card: #161622;
+            --accent-glow: #00f3ff;
+            --accent-gold: #ffc107;
+            --text-main: #ffffff;
+            --text-muted: #858992;
+            --sidebar-width: 280px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-deep);
+            color: var(--text-main);
+            overflow-x: hidden;
+        }
+
+        /* --- FANCLUB REGISTRATION OVERLAY --- */
+        #registration-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, #160f1c 0%, var(--bg-deep) 100%);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1);
+        }
+
+        .reg-box {
+            background: var(--bg-surface);
+            padding: 40px;
+            border-radius: 16px;
+            border: 2px solid #1f1f2e;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9), 0 0 30px rgba(0, 243, 255, 0.1);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+
+        .reg-logo {
+            font-size: 0.8rem;
+            letter-spacing: 4px;
+            color: var(--accent-glow);
+            font-weight: 800;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+
+        .reg-box h2 {
+            font-size: 1.8rem;
+            font-weight: 900;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+        }
+
+        .reg-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 25px;
+        }
+
+        .reg-form input {
+            width: 100%;
+            padding: 14px 18px;
+            background: #161622;
+            border: 1px solid #2d2d3f;
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            outline: none;
+        }
+
+        .reg-form input:focus {
+            border-color: var(--accent-glow);
+        }
+
+        .reg-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #00f3ff 0%, #0077ff 100%);
+            border: none;
+            border-radius: 8px;
+            color: #000;
+            font-weight: 700;
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+        }
+
+        /* --- CORE APP LAYOUT --- */
+        #app-container {
+            display: flex;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            min-height: 100vh;
+        }
+
+        /* --- SIDEBAR AND STATS TRACKER --- */
+        aside {
+            width: var(--sidebar-width);
+            background-color: var(--bg-surface);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 35px 24px;
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+        }
+
+        .sidebar-brand .logo-lbl {
+            font-size: 0.7rem;
+            letter-spacing: 3px;
+            color: var(--accent-glow);
+            font-weight: 900;
+        }
+
+        .sidebar-brand h3 {
+            font-size: 1.4rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            margin-bottom: 40px;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-item a {
+            display: flex;
+            align-items: center;
+            padding: 14px 16px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 600;
+            border-radius: 8px;
+            transition: all 0.2s;
+        }
+
+        .nav-item a:hover, .nav-item.active a {
+            background: rgba(0, 243, 255, 0.05);
+            color: var(--text-main);
+            border-left: 4px solid var(--accent-glow);
+        }
+
+        .tracker-panel {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 20px;
+        }
+
+        .tracker-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        .tracker-bar-bg {
+            width: 100%;
+            height: 6px;
+            background: #22222c;
+            border-radius: 3px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .tracker-bar-fill {
+            width: 0%;
+            height: 100%;
+            background: var(--accent-glow);
+            box-shadow: 0 0 8px var(--accent-glow);
+            transition: width 0.4s ease;
+        }
+
+        .user-badge {
+            margin-top: auto;
+        }
+
+        .user-badge div {
+            font-weight: bold;
+            color: var(--accent-gold);
+            font-size: 1.1rem;
+        }
+
+        /* --- MAIN WRAPPER CONTAINER --- */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 40px;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .hero-banner {
+            background: linear-gradient(135deg, #1b1024 0%, #081626 100%);
+            padding: 60px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            margin-bottom: 60px;
+        }
+
+        .hero-banner h1 {
+            font-size: 3.2rem;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            margin-bottom: 12px;
+        }
+
+        .hero-banner p {
+            color: var(--text-muted);
+            font-size: 1.15rem;
+            max-width: 700px;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .start-btn {
+            padding: 16px 32px;
+            background: var(--text-main);
+            color: #000;
+            font-weight: 700;
+            border: none;
+            border-radius: 8px;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .start-btn:hover {
+            background: var(--accent-glow);
+            transform: translateY(-2px);
+        }
+
+        /* --- THE WAVY SNAKE ROADMAP --- */
+        .snake-timeline-container {
+            position: relative;
+            width: 100%;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 40px 0;
+        }
+
+        .snake-svg-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .snake-road {
+            fill: none;
+            stroke: var(--accent-glow);
+            stroke-width: 6px;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.25;
+            stroke-dasharray: 12 8;
+        }
+
+        .snake-nodes-layer {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            gap: 100px; /* Distance down the winding path */
+        }
+
+        .timeline-card-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .timeline-card-row.align-left { justify-content: flex-start; }
+        .timeline-card-row.align-right { justify-content: flex-end; }
+
+        .roadmap-node-card {
+            background: var(--bg-surface);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 14px;
+            padding: 16px;
+            width: 100%;
+            max-width: 440px;
+            display: flex;
+            gap: 18px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            position: relative;
+        }
+
+        .roadmap-node-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--accent-glow);
+            box-shadow: 0 12px 30px rgba(0, 243, 255, 0.15);
+        }
+
+        /* COMPLETED STATE VISUALS */
+        .roadmap-node-card.watched {
+            opacity: 0.4;
+            border-color: rgba(255, 255, 255, 0.02);
+            background: #0b0b0e;
+        }
+        
+        .roadmap-node-card.watched:hover {
+            opacity: 0.8;
+        }
+
+        .node-pin {
+            position: absolute;
+            width: 16px;
+            height: 16px;
+            background: var(--bg-deep);
+            border: 4px solid var(--accent-glow);
+            border-radius: 50%;
+            top: 50%;
+            transform: translateY(-50%);
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .align-left .node-pin { right: -58px; }
+        .align-right .node-pin { left: -58px; }
+
+        /* Watched Checkmark Indicator Overlay */
+        .watched-indicator {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: #00ff66;
+            color: #000;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 0.8rem;
+            box-shadow: 0 0 10px #00ff66;
+        }
+
+        .roadmap-node-card.watched .watched-indicator {
+            display: flex;
+        }
+
+        .node-thumb {
+            width: 85px;
+            height: 120px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: #1c1c24;
+            flex-shrink: 0;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .node-info {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .node-time {
+            font-size: 0.75rem;
+            color: var(--accent-gold);
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .node-name {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        .node-meta-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+            line-height: 1.4;
+        }
+
+        /* --- MODAL CONFIGURATIONS --- */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 3, 5, 0.92);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .makenator-premium-card {
+            background: var(--bg-card);
+            width: 90%;
+            max-width: 820px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8);
+            overflow: hidden;
+            transform: scale(0.92);
+            transition: transform 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .modal-overlay.active .makenator-premium-card { transform: scale(1); }
+
+        .modal-header-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 28px;
+            background: rgba(0, 0, 0, 0.2);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .modal-brand-tag {
+            font-size: 0.75rem;
+            font-weight: 900;
+            letter-spacing: 3px;
+            color: var(--accent-glow);
+        }
+
+        .modal-close-trigger {
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            font-size: 1.8rem;
+            cursor: pointer;
+        }
+
+        .modal-body-panel {
+            display: flex;
+            padding: 35px;
+            gap: 35px;
+        }
+
+        .modal-poster-box { flex: 0 0 230px; }
+        .modal-poster-box img {
+            width: 100%;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+
+        .modal-content-box {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .modal-movie-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            line-height: 1.2;
+            margin-bottom: 4px;
+        }
+
+        .modal-movie-specs {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        .makenator-rating-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 8px 14px;
+            border-radius: 6px;
+            width: fit-content;
+            margin-bottom: 20px;
+        }
+
+        .star-icon { color: var(--accent-gold); font-size: 1.2rem; }
+        .score-lbl { font-size: 1.1rem; font-weight: 700; }
+        .score-lbl span { font-size: 0.75rem; color: var(--text-muted); }
+
+        .modal-movie-plot {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: rgba(255,255,255,0.85);
+            margin-bottom: 25px;
+        }
+
+        .action-row-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .stream-link-button {
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+            background: linear-gradient(90deg, #0c1126 0%, #171c3b 100%);
+            padding: 14px 28px;
+            border-radius: 8px;
+            border: 1px solid rgba(34, 110, 241, 0.4);
+            color: white;
+            font-weight: 800;
+        }
+
+        .stream-link-button span { color: #226ef1; margin-right: 2px; }
+
+        .watchlist-toggle-btn {
+            padding: 14px 24px;
+            border-radius: 8px;
+            border: 1px solid #2d2d3f;
+            background: #1c1c28;
+            color: white;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .watchlist-toggle-btn.active-state {
+            background: #00ff66;
+            color: #000;
+            border-color: #00ff66;
+        }
+
+        @media (max-width: 900px) {
+            .snake-svg-layer { display: none; }
+            .node-pin { display: none; }
+            .timeline-card-row { justify-content: center !important; }
+            aside { display: none; }
+            .main-wrapper { margin-left: 0; width: 100%; padding: 20px; }
+            .modal-body-panel { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="registration-overlay">
+        <div class="reg-box">
+            <div class="reg-logo">MAKENATOR INDUSTRIES</div>
+            <h2>Marvel Fanclub</h2>
+            <p>Access the definitive chronological universe dataset tracker.</p>
+            <div class="reg-form">
+                <input type="text" id="fan-name" placeholder="Enter Your Hero Name" required>
+                <input type="email" id="fan-email" placeholder="Email Address Communication Link" required>
+                <button type="button" class="reg-btn" onclick="initializeSystem()">Join Fanclub</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="app-container">
+        
+        <aside>
+            <div class="sidebar-brand">
+                <div class="logo-lbl">MAKENATOR_INDUSTRIES</div>
+                <h3>MCU Tracker</h3>
+            </div>
+
+            <div class="tracker-panel">
+                <div class="tracker-title">Saga Watch Progress</div>
+                <div style="font-size: 1.3rem; font-weight: 800;" id="progress-text">0 / 37 Watched</div>
+                <div class="tracker-bar-bg">
+                    <div class="tracker-bar-fill" id="progress-fill-bar"></div>
+                </div>
+            </div>
+
+            <ul class="nav-links">
+                <li class="nav-item active"><a href="#">Home Base</a></li>
+                <li class="nav-item"><a href="#timeline-view">Snake Pathway</a></li>
+            </ul>
+
+            <div class="user-badge">
+                Logged Agent:
+                <div id="profile-name-tag">MAKENATOR</div>
+            </div>
+        </aside>
+
+        <div class="main-wrapper">
+            
+            <section class="hero-banner">
+                <h1>The Complete Timeline</h1>
+                <p>Never get confused again. This custom curved matrix guides beginners from World War II all the way through the multiverse chronologically. Track your journey using the completion logs.</p>
+                <button class="start-btn" onclick="document.getElementById('timeline-view').scrollIntoView()">Start Journey</button>
+            </section>
+
+            <section id="timeline-view">
+                <div class="snake-timeline-container">
+                    
+                    <svg class="snake-svg-layer" viewBox="0 0 1000 7800" preserveAspectRatio="none">
+                        <path class="snake-road" id="snakeDynamicPath" d="" />
+                    </svg>
+
+                    <div class="snake-nodes-layer" id="roadmapNodesTarget">
+                        </div>
+
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="globalModal" onclick="closeActiveModal()">
+        <div class="makenator-premium-card" onclick="event.stopPropagation()">
+            <div class="modal-header-panel">
+                <div class="modal-brand-tag">MAKENATOR INDUSTRIES ARCHIVE CORE</div>
+                <button class="modal-close-trigger" onclick="closeActiveModal()">&times;</button>
+            </div>
+            <div class="modal-body-panel" id="modalDataContent">
+                </div>
+        </div>
+    </div>
+
+    <script>
+        // Track state internally
+        let watchedMoviesList = [];
+        let currentlySelectedMovieId = null;
+
+        // Perfect 37 Database Array Structure mapped precisely line-by-line
+        const databaseMCU = [
+            { id: 1, title: "Captain America: The First Avenger", timeline: "1942–1945", meta: "Takes place during World War II", rating: "6.9", details: "Steve Rogers transforms into Captain America to battle Red Skull during WWII." },
+            { id: 2, title: "Captain Marvel", timeline: "1995", meta: "Takes place in 1995", rating: "6.7", details: "Carol Danvers becomes one of the universe's most powerful heroes as Earth catches into a galactic war." },
+            { id: 3, title: "Iron Man", timeline: "2008–2010", meta: "Takes place in 2008–2010", rating: "7.9", details: "Billionaire Tony Stark builds an armored suit to escape captivity and fight villainy." },
+            { id: 4, title: "Iron Man 2", timeline: "Post-Iron Man", meta: "Takes place right after Iron Man", rating: "6.9", details: "Tony Stark faces pressure from the government while fighting corporate copycats." },
+            { id: 5, title: "The Incredible Hulk", timeline: "Concurrent", meta: "Takes place concurrently with Iron Man 2 and Thor", rating: "6.6", details: "Bruce Banner flees across the map trying to cure the monstrous gamma beast within." },
+            { id: 6, title: "Thor", timeline: "Pre-Avengers", meta: "Takes place right before the events of The Avengers", rating: "7.0", details: "The God of Thunder is stripped of his powers and banished down to Earth by Odin." },
+            { id: 7, title: "The Avengers", timeline: "2012", meta: "Takes place in 2012", rating: "8.0", details: "Earth's mightiest heroes assemble as an industrial squad to stop Loki's army." },
+            { id: 8, title: "Iron Man 3", timeline: "Late 2012", meta: "Takes place 6 months after The Avengers during Christmas", rating: "7.1", details: "Tony Stark deals with heavy trauma while tracking down the elusive Mandarin." },
+            { id: 9, title: "Thor: The Dark World", timeline: "2013", meta: "Takes place in 2013", rating: "6.7", details: "Thor teams up with Loki to save the universe from the ancient Dark Elves." },
+            { id: 10, title: "Captain America: The Winter Soldier", timeline: "2014", meta: "Takes place in 2014", rating: "7.7", details: "Captain America teams up with Black Widow to expose corruption inside S.H.I.E.L.D." },
+            { id: 11, title: "Guardians of the Galaxy", timeline: "2014", meta: "Takes place in 2014", rating: "8.0", details: "A group of intergalactic criminals band together to stop a powerful orb threat." },
+            { id: 12, title: "Guardians of the Galaxy Vol. 2", timeline: "Late 2014", meta: "Takes place a few months after Vol. 1 in 2014", rating: "7.6", details: "The team travels across the cosmos while unravelling Peter Quill's true lineage." },
+            { id: 13, title: "Avengers: Age of Ultron", timeline: "2015", meta: "Takes place in 2015", rating: "7.3", details: "Tony Stark accidentally creates an artificial intelligence hell-bent on human extinction." },
+            { id: 14, title: "Ant-Man", timeline: "Late 2015", meta: "Takes place later in 2015", rating: "7.2", details: "Thief Scott Lang gets a specialized suit that lets him shrink down in scale." },
+            { id: 15, title: "Captain America: Civil War", timeline: "2016", meta: "Takes place in 2016", rating: "7.8", details: "Political pressure tears the Avengers apart, creating factions led by Cap and Iron Man." },
+            { id: 16, title: "Black Widow", timeline: "2016 Split", meta: "Takes place right after the airport battle in Civil War", rating: "6.7", details: "Natasha Romanoff confronts the darker chapters of her past history spy pipeline." },
+            { id: 17, title: "Spider-Man: Homecoming", timeline: "Fall 2016", meta: "Takes place in the fall of 2016, following Civil War", rating: "7.4", details: "Peter Parker balances high school life with his new hero status under Stark's eye." },
+            { id: 18, title: "Black Panther", timeline: "2016", meta: "Takes place in 2016, shortly after Civil War", rating: "7.3", details: "T'Challa returns home to the advanced nation of Wakanda to claim his rightful throne." },
+            { id: 19, title: "Doctor Strange", timeline: "2016–2017", meta: "Starts in 2016 and stretches into early 2017", rating: "7.5", details: "A brilliant neurosurgeon discovers ancient mystic arts after a devastating crash." },
+            { id: 20, title: "Thor: Ragnarok", timeline: "2017", meta: "Takes place in 2017, leading directly into Infinity War", rating: "7.9", details: "Thor finds himself imprisoned on a gladiatorial planet while Hela takes Asgard." },
+            { id: 21, title: "Ant-Man and the Wasp", timeline: "2018", meta: "Takes place in 2018, leading up to the 'Snap'", rating: "7.0", details: "Scott Lang balances tracking down ancient quantum secrets while under house arrest." },
+            { id: 22, title: "Avengers: Infinity War", timeline: "2018 Rift", meta: "Takes place in 2018", rating: "8.4", details: "The Avengers assemble to fight Thanos before he can collect all Infinity Stones." },
+            { id: 23, title: "Avengers: Endgame", timeline: "2018–2023", meta: "Starts in 2018, then jumps forward 5 years to 2023", rating: "8.4", details: "The remaining heroes attempt a desperate time-heist to reverse Thanos' snap." },
+            { id: 24, title: "Spider-Man: Far From Home", timeline: "Summer 2024", meta: "Takes place in summer 2024, 8 months post-Endgame", rating: "7.4", details: "Peter Parker goes on a European field trip but gets drafted into fighting elemental anomalies." },
+            { id: 25, title: "Shang-Chi and the Legend of the Ten Rings", timeline: "Late 2024", meta: "Takes place in late 2024", rating: "7.4", details: "Shang-Chi must confront his mysterious father and the dark organization behind him." },
+            { id: 26, title: "Eternals", timeline: "Late 2024", meta: "Main events take place in late 2024, parallel to Shang-Chi", rating: "6.3", details: "An ancient race of immortal beings emerges from hiding to protect Earth from Deviants." },
+            { id: 27, title: "Spider-Man: No Way Home", timeline: "Late 2024", meta: "Starts immediately after Far From Home and ends in Dec 2024", rating: "8.2", details: "Multiverse barriers crack open after Peter requests Doctor Strange to wipe his public identity." },
+            { id: 28, title: "Doctor Strange in the Multiverse of Madness", timeline: "Early 2025", meta: "Takes place in early 2025", rating: "6.9", details: "Strange journeys across mind-bending parallel realities with America Chavez." },
+            { id: 29, title: "Thor: Love and Thunder", timeline: "Mid-2025", meta: "Takes place in mid-2025", rating: "6.2", details: "Thor recruits old allies to stop Gorr the God Butcher from erasing divinity completely." },
+            { id: 30, title: "Black Panther: Wakanda Forever", timeline: "Late 2025", meta: "Takes place in late 2025", rating: "6.7", details: "Queen Ramonda and Shuri fight to protect Wakanda from attacking undersea kingdoms." },
+            { id: 31, title: "Ant-Man and the Wasp: Quantumania", timeline: "2026", meta: "Takes place in 2026", rating: "6.1", details: "The entire Ant-Family is sucked down into the Quantum Realm where they meet Kang." },
+            { id: 32, title: "Guardians of the Galaxy Vol. 3", timeline: "2026", meta: "Takes place in 2026", rating: "7.9", details: "The team goes on a high-stakes run to protect Rocket from his dark creator." },
+            { id: 33, title: "The Marvels", timeline: "Late 2026", meta: "Takes place in late 2026", rating: "5.5", details: "Captain Marvel, Monica Rambeau, and Ms. Marvel find their light powers entangled." },
+            { id: 34, title: "Deadpool & Wolverine", timeline: "Multiverse", meta: "Bridges the multiverse saga timeline directly", rating: "7.8", details: "The merc with a mouth teams up with a cynical Wolverine variant to save his world." },
+            { id: 35, title: "Captain America: Brave New World", timeline: "Post-Blip", meta: "Takes place in the expanding post-Blip landscape", rating: "7.0", details: "Sam Wilson takes up the mantle fully, stepping into complex international conspiracies." },
+            { id: 36, title: "Thunderbolts*", timeline: "Political Fallout", meta: "Follows the ground-level political fallout of recent events", rating: "7.2", details: "A group of anti-heroes and reformed villains are sent on covert government operations." },
+            { id: 37, title: "The Fantastic Four: First Steps", timeline: "1960s Alternate", meta: "Set in a 1960s alternate universe before tying into main timeline", rating: "7.5", details: "Marvel's foundational family navigates cosmic rifts in a retro-futuristic landscape." }
+        ];
+
+        // System setup script execution entry point
+        function initializeSystem() {
+            const agentName = document.getElementById('fan-name').value.trim();
+            if(!agentName) { alert("Please establish your codename!"); return; }
+
+            document.getElementById('profile-name-tag').innerText = agentName.toUpperCase();
+            document.getElementById('registration-overlay').style.transform = 'translateY(-100vh)';
+            document.getElementById('app-container').style.opacity = '1';
+
+            renderDynamicSnakePath();
+            buildInteractiveNodes();
+            refreshProgressMetrics();
+        }
+
+        // Generate the SVG snake path line dynamically based on the number of movies
+        function renderDynamicSnakePath() {
+            const svgPath = document.getElementById('snakeDynamicPath');
+            let pathD = "M 220,115 ";
+            
+            // Loop and add curved points for all 37 entries
+            for (let i = 0; i < databaseMCU.length; i++) {
+                let yOffset = 115 + (i * 200);
+                let turnDirection = (i % 2 === 0) ? "right" : "left";
+                
+                if (turnDirection === "right") {
+                    pathD += `C 550,${yOffset} 680,${yOffset} 680,${yOffset + 100} C 680,${yOffset + 200} 450,${yOffset + 200} 220,${yOffset + 200} `;
+                } else {
+                    pathD += `C -50,${yOffset} 150,${yOffset + 100} 220,${yOffset + 100} C 290,${yOffset + 100} 550,${yOffset + 200} 680,${yOffset + 200} `;
+                }
+            }
+            svgPath.setAttribute('d', pathD);
+        }
+
+        // Render nodes down the road map layout page
+        function buildInteractiveNodes() {
+            const targetDiv = document.getElementById('roadmapNodesTarget');
+            targetDiv.innerHTML = "";
+
+            databaseMCU.forEach((movie, index) => {
+                const row = document.createElement('div');
+                // Alternate left and right tracks down the snake path
+                const layoutAlign = (index % 2 === 0) ? "left" : "right";
+                row.className = `timeline-card-row align-${layoutAlign}`;
+
+                // Use simple solid colored block grids as placeholders for posters
+                const abstractBackgrounds = ["#1a237e", "#311b92", "#01579b", "#006064", "#1b5e20", "#4a148c", "#b71c1c"];
+                const hexColor = abstractBackgrounds[index % abstractBackgrounds.length];
+
+                row.innerHTML = `
+                    <div class="roadmap-node-card" id="card-node-${movie.id}" onclick="launchDetailsLightbox(${movie.id})">
+                        <div class="watched-indicator">&check;</div>
+                        <div class="node-pin"></div>
+                        <div class="node-thumb" style="background-color: ${hexColor}; display: flex; align-items: center; justify-content: center; font-size: 0.65rem; font-weight: 900; text-align: center; padding: 4px; color: rgba(255,255,255,0.4);">MCU LAYER ${movie.id}</div>
+                        <div class="node-info">
+                            <div class="node-time">${movie.timeline}</div>
+                            <div class="node-name">${movie.title}</div>
+                            <div class="node-meta-desc">${movie.meta}</div>
+                        </div>
+                    </div>
+                `;
+                targetDiv.appendChild(row);
+            });
+        }
+
+        // Lightbox trigger engine
+        const overlayBox = document.getElementById('globalModal');
+        const internalContainer = document.getElementById('modalDataContent');
+
+        function launchDetailsLightbox(id) {
+            currentlySelectedMovieId = id;
+            const entry = databaseMCU.find(m => m.id === id);
+            if(!entry) return;
+
+            const isWatched = watchedMoviesList.includes(id);
+            const watchedButtonText = isWatched ? "Watched &check;" : "Mark as Watched";
+            const watchedButtonClass = isWatched ? "watchlist-toggle-btn active-state" : "watchlist-toggle-btn";
+
+            internalContainer.innerHTML = `
+                <div class="modal-poster-box">
+                    <div style="width:100%; height:320px; background:#222230; border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--text-muted);">[Poster Node Placeholder]</div>
+                </div>
+                <div class="modal-content-box">
+                    <div class="modal-movie-title">${entry.title}</div>
+                    <div class="modal-movie-specs">Timeline Watch Windows: ${entry.timeline} &bull; ${entry.meta}</div>
+                    
+                    <div class="makenator-rating-badge">
+                        <span class="star-icon">&#9733;</span>
+                        <div class="score-lbl">${entry.rating}<span>/10 MAKENATOR RATING</span></div>
+                    </div>
+
+                    <p class="modal-movie-plot">${entry.details}</p>
+
+                    <div class="action-row-buttons">
+                        <a href="https://www.hotstar.com" target="_blank" class="stream-link-button">
+                            <span>Jio</span>Hotstar &rarr;
+                        </a>
+                        <button class="${watchedButtonClass}" id="modalToggleActionBtn" onclick="toggleWatchlistState(${entry.id})">${watchedButtonText}</button>
+                    </div>
+                </div>
+            `;
+            overlayBox.classList.add('active');
+        }
+
+        // Toggle watched status logic engine
+        function toggleWatchlistState(id) {
+            const index = watchedMoviesList.indexOf(id);
+            const btn = document.getElementById('modalToggleActionBtn');
+            const cardNode = document.getElementById(`card-node-${id}`);
+
+            if (index > -1) {
+                // Remove from watched list array
+                watchedMoviesList.splice(index, 1);
+                btn.innerText = "Mark as Watched";
+                btn.className = "watchlist-toggle-btn";
+                if(cardNode) cardNode.classList.remove('watched');
+            } else {
+                // Add to watched list array
+                watchedMoviesList.push(id);
+                btn.innerText = "Watched \u2713";
+                btn.className = "watchlist-toggle-btn active-state";
+                if(cardNode) cardNode.classList.add('watched');
+            }
+            refreshProgressMetrics();
+        }
+
+        // Refresh stats calculations metrics in sidebar panels viewports
+        function refreshProgressMetrics() {
+            const totalCount = databaseMCU.length;
+            const watchedCount = watchedMoviesList.length;
+            
+            document.getElementById('progress-text').innerText = `${watchedCount} / ${totalCount} Watched`;
+            
+            const progressPercentage = (watchedCount / totalCount) * 100;
+            document.getElementById('progress-fill-bar').style.width = `${progressPercentage}%`;
+        }
+
+        function closeActiveModal() {
+            overlayBox.classList.remove('active');
+        }
+    </script>
+</body>
+</html>
